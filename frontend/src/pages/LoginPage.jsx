@@ -18,27 +18,56 @@ function LoginPage() {
   const from = location.state?.from?.pathname || '/trabajos';
 
   const submit = async (event) => {
-    event.preventDefault();
-    setBusy(true);
-    setError('');
-    try {
-      const endpoint = registering ? '/auth/register' : '/auth/login';
-      const payload = registering ? { name, email, password } : { email, password };
-      const { data } = await api.post(endpoint, payload);
+  event.preventDefault();
+  setBusy(true);
+  setError('');
 
-      if (mode === 'admin' && data.user.role !== 'admin') {
-        setError('Esta cuenta no tiene permisos de administrador.');
-        return;
-      }
+  const cleanEmail = email.trim().toLowerCase();
+  const cleanName = name.trim();
+  const cleanPassword = password.trim();
 
-      login(data.token, data.user);
-      navigate(from, { replace: true });
-    } catch (err) {
-      setError(err.response?.data?.error || 'No se pudo conectar con el servidor.');
-    } finally {
+  // Validaciones del lado del cliente
+  if (!cleanEmail || !cleanPassword) {
+    setError('Completa todos los campos obligatorios.');
+    setBusy(false);
+    return;
+  }
+
+  if (registering) {
+    if (cleanName.length < 2) {
+      setError('El nombre debe tener al menos 2 caracteres.');
       setBusy(false);
+      return;
     }
-  };
+    if (cleanPassword.length < 10) {
+      setError('La contraseña debe tener al menos 10 caracteres.');
+      setBusy(false);
+      return;
+    }
+  }
+
+  try {
+    const endpoint = registering ? '/auth/register' : '/auth/login';
+    const payload = registering
+      ? { name: cleanName, email: cleanEmail, password: cleanPassword }
+      : { email: cleanEmail, password: cleanPassword };
+
+    const { data } = await api.post(endpoint, payload);
+
+    if (mode === 'admin' && data.user.role !== 'admin') {
+      setError('Esta cuenta no tiene permisos de administrador.');
+      return;
+    }
+
+    login(data.token, data.user);
+    navigate(from, { replace: true });
+  } catch (err) {
+    const msg = err.response?.data?.error || err.response?.data?.message;
+    setError(msg || 'No se pudo conectar con el servidor. Verifica que el backend esté corriendo.');
+  } finally {
+    setBusy(false);
+  }
+};
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-red-50 via-orange-50 to-amber-50 px-4 py-12">
