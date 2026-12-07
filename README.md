@@ -1,23 +1,25 @@
 # TaskFlow
 
-Gestor de proyectos con trabajos, comentarios y adjuntos.
+Sistema web para la gestión de proyectos de software en equipo.  
+Permite administrar proyectos, issues (trabajos), comentarios, archivos adjuntos, valoraciones, notificaciones y un tablero Kanban.
 
-## Requisitos
+## Tecnologías
 
-- Node.js
-- PostgreSQL con las tablas existentes `users`, `projects`, `issues` y `comments`
+- **Backend:** Node.js + Express + PostgreSQL
+- **Frontend:** React 19 + Vite + Tailwind CSS
+- **Autenticación:** JWT + scrypt
+- **Control de versiones:** Git + GitHub
 
-## Configuración y ejecución
+## Requisitos previos
 
-1. En `backend`, copia `.env.example` a `.env`, configura la conexión a PostgreSQL y establece `JWT_SECRET` con una cadena aleatoria de 32 caracteres o más.
-2. Desde la carpeta `backend`, ejecuta `npm install` y luego `npm run db:migrate`. La migración reutiliza `comments`, conserva `users.password_hash` si ya existe y crea las tablas auxiliares para valoraciones y archivos.
-3. Inicia la API con `npm run dev` desde `backend`.
-4. En otra terminal, ejecuta `npm install` y `npm run dev` desde `frontend`. Vite mostrará la dirección local.
+- Node.js 18 o superior
+- PostgreSQL instalado y en ejecución
+- pgAdmin (opcional, para administrar la base de datos)
 
-El registro crea cuentas con rol `user`. Para habilitar una cuenta administradora, registra primero el correo y cambia su rol manualmente desde pgAdmin:
+## Configuración paso a paso
 
-```sql
-UPDATE users SET role = 'admin' WHERE lower(email) = lower('admin@tu-dominio.com');
-```
+### 1. Clonar el repositorio
 
-Luego cierra sesión e inicia sesión de nuevo para recibir un token con el rol actualizado. La API guarda contraseñas nuevas con `scrypt` y los tokens duran 12 horas. Los comentarios, valoraciones, cargas de documentos y operaciones de administración requieren sesión y el servidor valida el rol.
+```bash
+git clone https://github.com/Adrian-JP777/TaskFlow.git
+cd TaskFlow
